@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_first_app/pages/login_page.dart';
 import 'package:my_first_app/pages/profil_page.dart';
 import 'package:my_first_app/pages/register_page.dart';
@@ -7,6 +8,7 @@ import 'package:my_first_app/pages/detail_page.dart';
 import 'package:my_first_app/pages/home_page.dart';
 import 'package:my_first_app/routes.dart';
 import 'package:my_first_app/di/injection.dart';
+import 'package:my_first_app/cubit/theme_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,18 +22,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Тестирование ПО – Практическая №4',
-      debugShowCheckedModeBanner: false,
-      initialRoute: AppRoutes.loading,
-      routes: {
-        AppRoutes.loading: (context) => const LoadingPage(),
-        AppRoutes.home: (context) => const HomePage(),
-        AppRoutes.detail: (context) => const DetailPage(),
-        AppRoutes.login: (context) => const LoginPage(),
-        AppRoutes.register: (context) => const RegisterPage(),
-        AppRoutes.profile: (context) => const ProfilePage(),
-      },
+    // Получение ThemeCubit из DI-контейнера
+    final themeCubit = getIt<ThemeCubit>();
+    
+    return BlocProvider<ThemeCubit>.value(
+      value: themeCubit,
+      child: BlocBuilder<ThemeCubit, ThemeState>(
+        builder: (context, themeState) {
+          return MaterialApp(
+            title: 'Тестирование ПО – Практическая №4',
+            debugShowCheckedModeBanner: false,
+            theme: themeState.lightTheme,
+            darkTheme: themeState.darkTheme,
+            themeMode: themeState.themeMode,
+            initialRoute: AppRoutes.loading,
+            routes: {
+              AppRoutes.loading: (context) => const LoadingPage(),
+              AppRoutes.home: (context) => const HomePage(),
+              AppRoutes.detail: (context) => const DetailPage(),
+              AppRoutes.login: (context) => const LoginPage(),
+              AppRoutes.register: (context) => const RegisterPage(),
+              AppRoutes.profile: (context) => const ProfilePage(),
+            },
+          );
+        },
+      ),
     );
   }
 }

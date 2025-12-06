@@ -5,6 +5,7 @@ import '../bloc/home/home_bloc.dart';
 import '../bloc/home/home_event.dart';
 import '../bloc/home/home_state.dart';
 import '../di/injection.dart';
+import '../cubit/theme_cubit.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -50,11 +51,27 @@ class _HomePageView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7CB342), // Lime green
-        title: const Text(
-          'Главная',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Главная'),
+        actions: [
+          // Переключатель темы
+          BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, state) {
+              return IconButton(
+                icon: Icon(
+                  state.themeMode == ThemeMode.dark
+                      ? Icons.light_mode
+                      : Icons.dark_mode,
+                ),
+                onPressed: () {
+                  context.read<ThemeCubit>().toggleTheme();
+                },
+                tooltip: state.themeMode == ThemeMode.dark
+                    ? 'Переключить на светлую тему'
+                    : 'Переключить на темную тему',
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<HomeBloc, HomeState>(
         builder: (context, state) {
